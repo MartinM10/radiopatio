@@ -12,9 +12,9 @@ import {
   setPushSender,
   setReceiptFetcher,
 } from '../lib/notify';
-import { devHeaders } from './helpers';
+import { devHeaders, letters } from './helpers';
 
-const tag = Math.random().toString(36).slice(2, 8);
+const tag = letters(6);
 let seq = 0;
 const expoToken = () => `ExponentPushToken[${tag}${(++seq).toString().padStart(8, 'x')}]`;
 const baseLat = 38 + Math.random() * 4;
@@ -52,7 +52,7 @@ async function sendOnePush(label: string): Promise<string> {
       method: 'POST',
       url: '/api/incidents',
       headers: author,
-      payload: { category: 'vehiculo', zone: { lat: baseLat + seq * 0.02, lng: baseLng }, description: `Aviso de prueba de recibos ${tag} ${seq} ${Math.random().toString(36).slice(2)} xqz` },
+      payload: { category: 'vehiculo', zone: { lat: baseLat + seq * 0.02, lng: baseLng }, description: `Aviso de prueba de recibos ${tag} ${seq} ${letters()} xqz` },
     });
     assert.strictEqual(created.statusCode, 201, created.body);
     const id = JSON.parse(created.body).data.id as string;

@@ -5,7 +5,7 @@ import { pool } from '../db';
 import { runMigrations } from '../db/migrate';
 import { PushMessage, setPushSender } from '../lib/notify';
 import { CONFIRMED_AT } from '../lib/quality';
-import { devHeaders } from './helpers';
+import { devHeaders, letters } from './helpers';
 
 const sent: PushMessage[] = [];
 
@@ -28,9 +28,9 @@ const baseLat = 38 + Math.random() * 4;
 const baseLng = -6 + Math.random() * 4;
 const farLat = baseLat + 1; // ~111 km
 
-const tag = Math.random().toString(36).slice(2, 8);
+const tag = letters(6);
 let uniq = 0;
-const text = (what: string) => `${what} ${tag} ${++uniq} ${Math.random().toString(36).slice(2)} xqz${uniq}`;
+const text = (what: string) => `${what} ${tag} ${++uniq} ${letters()} xqz${uniq}`;
 
 /** El envío es en segundo plano: espera a que la condición se cumpla. */
 async function eventually<T>(fn: () => Promise<T | null | undefined | false>, ms = 3000): Promise<T> {

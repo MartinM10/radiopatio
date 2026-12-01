@@ -5,7 +5,7 @@ import { buildApp } from '../app';
 import { pool } from '../db';
 import { runMigrations } from '../db/migrate';
 import { PushMessage, setPushSender } from '../lib/notify';
-import { devHeaders } from './helpers';
+import { devHeaders, letters } from './helpers';
 
 // Imagen de prueba generada con sharp (misma lib que la reprocesa en el
 // servidor): evita depender de bytes de PNG escritos a mano.
@@ -36,7 +36,7 @@ const baseLng = -6 + Math.random() * 4;
 let n = 0;
 // Cada aviso en su propia celda (~1 km): no activa cuarentena ni deduplicación.
 const spot = () => ({ lat: baseLat + ++n * 0.01, lng: baseLng });
-const text = (what: string) => `${what} ${Math.random().toString(36).slice(2)} xqz`;
+const text = (what: string) => `${what} ${letters()} xqz`;
 
 async function publish(app: ReturnType<typeof buildApp>, label: string, category = 'perdido') {
   const res = await app.inject({

@@ -8,10 +8,10 @@ import { purgeExpiredIncidents } from '../db/purge';
 import { extendedExpiry, extensionHours, inExtensionWindow } from '../lib/lifetime';
 import { setPushSender } from '../lib/notify';
 import { CONFIRMED_AT } from '../lib/quality';
-import { devHeaders } from './helpers';
+import { devHeaders, letters } from './helpers';
 
 const H = 3_600_000;
-const tag = Math.random().toString(36).slice(2, 8);
+const tag = letters(6);
 
 // Duración base por categoría. La app tiene la misma tabla en su test: si cambia una, cambia la otra.
 const TTL: Record<string, number> = {
@@ -34,7 +34,7 @@ const baseLat = 38 + Math.random() * 4;
 const baseLng = -6 + Math.random() * 4;
 let n = 0;
 const spot = () => ({ lat: baseLat + ++n * 0.02, lng: baseLng });
-const words = () => `Aviso de prueba de duracion ${tag} ${n} ${Math.random().toString(36).slice(2)} xqz`;
+const words = () => `Aviso de prueba de duracion ${tag} ${n} ${letters()} xqz`;
 
 async function publish(app: ReturnType<typeof buildApp>, label: string, category: string, zone = spot()) {
   const res = await app.inject({

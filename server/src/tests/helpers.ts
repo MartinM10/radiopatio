@@ -21,3 +21,15 @@ export async function verifiedHeaders(subject: string): Promise<Record<string, s
   const { token } = await issueDeviceForIdentity(identityHashFor('test', subject));
   return { 'x-device-token': token };
 }
+
+/**
+ * Etiqueta aleatoria SOLO con letras, para textos de avisos de prueba. Con
+ * `Math.random().toString(36)` a veces salen 9 cifras seguidas (o separadas por
+ * espacios, junto a un contador) y el filtro de privacidad las toma por un
+ * teléfono: el test falla de vez en cuando con PRIVACY_VIOLATION.
+ */
+export function letters(length = 10): string {
+  let out = '';
+  for (let i = 0; i < length; i++) out += 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)];
+  return out;
+}

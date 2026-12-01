@@ -8,9 +8,9 @@ import { pool } from '../db';
 import { runMigrations } from '../db/migrate';
 import { detectEpisodeSuggestions, slugify } from '../lib/episodes';
 import { setPushSender } from '../lib/notify';
-import { devHeaders } from './helpers';
+import { devHeaders, letters } from './helpers';
 
-const tag = Math.random().toString(36).slice(2, 8);
+const tag = letters(6);
 const admin = { 'x-admin-token': config.adminToken, 'content-type': 'application/json' };
 const EMERGENCIES = ['inundacion', 'incendio', 'derrumbe', 'arbol', 'calle_cortada'] as const;
 
@@ -51,7 +51,7 @@ async function stormIn(app: ReturnType<typeof buildApp>, town: string, count: nu
       payload: {
         category: EMERGENCIES[i % EMERGENCIES.length],
         zone: { lat: baseLat + ++n * 0.02, lng: baseLng },
-        description: `Aviso de prueba de episodios ${tag} ${n} ${Math.random().toString(36).slice(2)} xqz`,
+        description: `Aviso de prueba de episodios ${tag} ${n} ${letters()} xqz`,
       },
     });
     assert.strictEqual(res.statusCode, 201, res.body);
