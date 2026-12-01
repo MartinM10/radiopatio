@@ -8,10 +8,10 @@ import { purgeExpiredIncidents } from '../db/purge';
 import { setPushSender } from '../lib/notify';
 import { CONFIRMED_AT } from '../lib/quality';
 import { slugify } from '../lib/episodes';
-import { devHeaders } from './helpers';
+import { devHeaders, letters } from './helpers';
 
 // Municipios inventados y únicos por ejecución: la BD persiste entre ejecuciones.
-const tag = Math.random().toString(36).slice(2, 8);
+const tag = letters(6);
 const townA = `Villaestadistica ${tag}`;
 const townB = `Aldeaotra ${tag}`;
 const admin = { 'x-admin-token': config.adminToken };
@@ -36,7 +36,7 @@ async function publish(app: ReturnType<typeof buildApp>, label: string, category
     method: 'POST',
     url: '/api/incidents',
     headers: await devHeaders(`${label}-${tag}`),
-    payload: { category, zone: { lat: baseLat + ++n * 0.02, lng: baseLng }, description: `Aviso de prueba de estadisticas ${tag} ${n} ${Math.random().toString(36).slice(2)} xqz` },
+    payload: { category, zone: { lat: baseLat + ++n * 0.02, lng: baseLng }, description: `Aviso de prueba de estadisticas ${tag} ${n} ${letters()} xqz` },
   });
   assert.strictEqual(res.statusCode, 201, res.body);
   const id = JSON.parse(res.body).data.id as string;

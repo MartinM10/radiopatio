@@ -8,7 +8,7 @@ import { config } from '../config';
 import { pool } from '../db';
 import { runMigrations } from '../db/migrate';
 import { setPushSender } from '../lib/notify';
-import { devHeaders } from './helpers';
+import { devHeaders, letters } from './helpers';
 
 let photo: string;
 const admin = { 'x-admin-token': config.adminToken, 'content-type': 'application/json' };
@@ -38,7 +38,7 @@ async function publishWithPhoto(app: App, label: string): Promise<string> {
     method: 'POST',
     url: '/api/incidents',
     headers: await devHeaders(label),
-    payload: { category: 'arbol', zone: spot(), description: `Árbol caído con foto ${Math.random().toString(36).slice(2)} xqz`, photo },
+    payload: { category: 'arbol', zone: spot(), description: `Árbol caído con foto ${letters()} xqz`, photo },
   });
   assert.strictEqual(res.statusCode, 201, res.body);
   return JSON.parse(res.body).data.id as string;
@@ -89,7 +89,7 @@ test('un aviso sin foto no se puede denunciar por la foto', async () => {
       method: 'POST',
       url: '/api/incidents',
       headers: await devHeaders('no-photo-author'),
-      payload: { category: 'arbol', zone: spot(), description: `Árbol sin foto ${Math.random().toString(36).slice(2)} xqz` },
+      payload: { category: 'arbol', zone: spot(), description: `Árbol sin foto ${letters()} xqz` },
     });
     const id = JSON.parse(res.body).data.id as string;
     assert.strictEqual((await flagPhoto(app, id, 'no-photo-reporter')).statusCode, 404);

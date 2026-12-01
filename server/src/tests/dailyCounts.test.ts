@@ -9,7 +9,7 @@ import { geocodeTuning, setGeocoderFetch } from '../lib/geocode';
 import { backfillMunicipalities } from '../lib/municipality';
 import { setPushSender } from '../lib/notify';
 import { CONFIRMED_AT } from '../lib/quality';
-import { devHeaders } from './helpers';
+import { devHeaders, letters } from './helpers';
 
 // Municipio inventado y único por ejecución: la BD persiste entre ejecuciones.
 const town = `Villaprueba ${Math.random().toString(36).slice(2, 8)}`;
@@ -43,7 +43,7 @@ const baseLng = -6 + Math.random() * 4;
 let n = 0;
 // Cada aviso en su propia celda (~1 km de separación) para no activar la cuarentena ni la deduplicación.
 const spot = () => ({ lat: baseLat + ++n * 0.01, lng: baseLng });
-const words = () => `Aviso de prueba de recuento ${Math.random().toString(36).slice(2)} xqz`;
+const words = () => `Aviso de prueba de recuento ${letters()} xqz`;
 
 async function publish(app: ReturnType<typeof buildApp>, label: string, category: string) {
   const res = await app.inject({
