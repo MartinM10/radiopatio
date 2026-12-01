@@ -26,7 +26,7 @@ const tap = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch((
 
 export const IncidentDetailScreen = ({ incidentId, onClose, onShowOnMap }: Props) => {
   const insets = useSafeAreaInsets();
-  const { incidents, confirm, flag, resolve, stillThere, isConfirmed } = useIncidents();
+  const { incidents, confirm, flag, flagPhoto, resolve, stillThere, isConfirmed } = useIncidents();
   const { requireIdentity } = useIdentity();
   const incident = incidents.find((i) => i.id === incidentId);
 
@@ -84,6 +84,24 @@ export const IncidentDetailScreen = ({ incidentId, onClose, onShowOnMap }: Props
         },
       },
     ]);
+
+  const onFlagPhoto = () =>
+    Alert.alert(
+      'Denunciar la foto',
+      'La foto dejará de verse mientras la revisa un moderador; el aviso seguirá publicado. Denúnciala si se ve a alguien, una matrícula, datos personales o algo ofensivo o ilegal.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Denunciar foto',
+          style: 'destructive',
+          onPress: async () => {
+            if (!(await requireIdentity())) return;
+            flagPhoto(incident.id);
+            tap();
+          },
+        },
+      ],
+    );
 
   const onResolve = () =>
     Alert.alert('¿Ya está resuelto?', 'El aviso se marcará como resuelto y desaparecerá en un par de horas.', [
@@ -170,7 +188,15 @@ export const IncidentDetailScreen = ({ incidentId, onClose, onShowOnMap }: Props
 
         <View style={styles.content}>
           {incident.hasPhoto && (
-            <Image source={{ uri: incidentPhotoUrl(incident.id) }} style={styles.photo} accessibilityLabel="Foto adjunta al aviso" />
+            <View style={styles.photoWrap}>
+              <Image source={{ uri: incidentPhotoUrl(incident.id) }} style={styles.photo} accessibilityLabel="Foto adjunta al aviso" />
+              {!incident.mine && (
+                <Pressable onPress={onFlagPhoto} accessibilityRole="button" accessibilityLabel="Denunciar la foto" hitSlop={8} style={styles.photoFlag}>
+                  <AppIcon name="flag" color={colors.muted} size={13} />
+                  <Text style={styles.photoFlagText}>Denunciar la foto</Text>
+                </Pressable>
+              )}
+            </View>
           )}
 
           <View style={styles.card}>
@@ -381,6 +407,9 @@ const styles = StyleSheet.create({
   sectionLabel: { color: colors.muted, fontSize: 12, fontFamily: 'PlusJakartaSans_800ExtraBold', textTransform: 'uppercase', letterSpacing: 0.6 },
   desc: { color: colors.text, fontFamily: 'PlusJakartaSans_500Medium', fontSize: 16, lineHeight: 24 },
   photo: { width: '100%', height: 210, borderRadius: radius.lg, backgroundColor: colors.surface2 },
+  photoWrap: { gap: 4 },
+  photoFlag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 5, minHeight: 32, paddingHorizontal: 4 },
+  photoFlagText: { color: colors.muted, fontSize: 12, fontFamily: 'PlusJakartaSans_700Bold' },
   expiry: { color: colors.muted, fontSize: 12, fontFamily: 'PlusJakartaSans_700Bold', marginTop: 4 },
   chatHint: { color: colors.muted, fontFamily: 'PlusJakartaSans_500Medium', fontSize: 12, marginTop: -4 },
   chatEmpty: { color: colors.muted, fontFamily: 'PlusJakartaSans_500Medium', fontSize: 13, textAlign: 'center', paddingVertical: 10 },

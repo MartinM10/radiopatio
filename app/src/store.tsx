@@ -8,6 +8,7 @@ import {
   apiConfirmIncident,
   apiCreateIncident,
   apiFlagIncident,
+  apiFlagPhoto,
   apiGetConfig,
   apiGetIncidents,
   apiResolveIncident,
@@ -33,6 +34,8 @@ interface Store {
   addIncident: (p: { category: CategoryId; zone: Zone; description: string; photo?: string }) => Incident;
   confirm: (id: string) => void;
   flag: (id: string) => void;
+  /** Denuncia solo la foto: deja de verse, el aviso sigue. */
+  flagPhoto: (id: string) => void;
   /** El autor da su aviso por resuelto. */
   resolve: (id: string) => void;
   /** «¿Sigue ahí?»: here = true lo amplía, false pide cerrarlo. Devuelve el aviso actualizado. */
@@ -194,6 +197,14 @@ export const IncidentsProvider = ({ children }: { children: React.ReactNode }) =
     });
   }, []);
 
+  const flagPhoto = useCallback((id: string) => {
+    setIncidents((prev) => prev.map((i) => (i.id === id ? { ...i, hasPhoto: false } : i)));
+    apiFlagPhoto(id).catch((err: unknown) => {
+      setIncidents((prev) => prev.map((i) => (i.id === id ? { ...i, hasPhoto: true } : i)));
+      console.warn('Error flagging photo on backend:', err);
+    });
+  }, []);
+
   const resolve = useCallback((id: string) => {
     let before: Incident | undefined;
     setIncidents((prev) =>
@@ -239,12 +250,13 @@ export const IncidentsProvider = ({ children }: { children: React.ReactNode }) =
       addIncident,
       confirm,
       flag,
+      flagPhoto,
       resolve,
       stillThere,
       reset,
       isConfirmed: (i) => i.confirmations >= verifiedAt,
     }),
-    [incidents, ready, verifiedAt, loadFromBackend, addIncident, confirm, flag, resolve, stillThere, reset],
+    [incidents, ready, verifiedAt, loadFromBackend, addIncident, confirm, flag, flagPhoto, resolve, stillThere, reset],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -128,6 +128,19 @@ CREATE INDEX IF NOT EXISTS idx_notifications_device ON notifications(device_id, 
 ALTER TABLE incidents ADD COLUMN IF NOT EXISTS photo BYTEA;
 ALTER TABLE incidents ADD COLUMN IF NOT EXISTS photo_mime VARCHAR(20);
 
+-- Denuncias de la FOTO de un aviso, aparte de las del aviso: una foto
+-- inapropiada no debe ocultar un aviso válido, solo la foto. Con
+-- PHOTO_FLAGS_BEFORE_HIDE denuncias (1 por defecto) la foto deja de servirse
+-- hasta que un moderador la borre o la restaure (photo_hidden).
+ALTER TABLE incidents ADD COLUMN IF NOT EXISTS photo_hidden BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE TABLE IF NOT EXISTS incident_photo_flags (
+    incident_id VARCHAR(36) NOT NULL REFERENCES incidents(id) ON DELETE CASCADE,
+    device_hash VARCHAR(64) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (incident_id, device_hash)
+);
+CREATE INDEX IF NOT EXISTS idx_photo_flags_device ON incident_photo_flags(device_hash);
+
 -- Chat anónimo por aviso: ni el autor ni quien escribe se identifican entre
 -- sí, solo "Tú" / "Un vecino" (TRUST.md, mismo principio que las
 -- confirmaciones). Cae en cascada con el aviso, a las 72 horas o antes.

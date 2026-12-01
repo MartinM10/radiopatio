@@ -27,6 +27,8 @@ export async function moderationRoutes(app: FastifyInstance) {
       `SELECT i.id, i.category, i.description, i.grid_x, i.grid_y, i.address,
               i.lat, i.lng, i.hex_lat, i.hex_lng, i.created_at, i.confirmations_count,
               i.flags_count, i.status,
+              (i.photo IS NOT NULL) AS has_photo, i.photo_hidden,
+              (SELECT COUNT(*)::int FROM incident_photo_flags pf WHERE pf.incident_id = i.id) AS photo_flags,
               COALESCE(
                 (SELECT json_agg(json_build_object('reason', f.reason, 'created_at', f.created_at)
                                  ORDER BY f.created_at)
@@ -34,7 +36,8 @@ export async function moderationRoutes(app: FastifyInstance) {
                 '[]'::json
               ) AS flags
        FROM incidents i
-       WHERE i.flags_count > 0 AND i.status IN ('active', 'hidden')
+       WHERE (i.flags_count > 0 OR EXISTS (SELECT 1 FROM incident_photo_flags pf WHERE pf.incident_id = i.id))
+         AND i.status IN ('active', 'hidden')
 ORDER BY i.judge_score DESC NULLS LAST, i.flags_count DESC, i.created_at DESC
        LIMIT 100`
     );
@@ -55,6 +58,9 @@ ORDER BY i.judge_score DESC NULLS LAST, i.flags_count DESC, i.created_at DESC
         flagsCount: parseInt(r.flags_count, 10),
         status: r.status,
         flags: r.flags,
+        hasPhoto: r.has_photo,
+        photoHidden: r.photo_hidden,
+        photoFlags: r.photo_flags,
         judgeScore: r.judge_score,
         judgeReason: r.judge_reason,
         judgeAt: r.judge_at ? new Date(r.judge_at).getTime() : null,
@@ -135,6 +141,9 @@ ORDER BY i.judge_score DESC NULLS LAST, i.flags_count DESC, i.created_at DESC
         },
         confirmations: r.confirmations,
         flags: r.flags,
+        hasPhoto: r.has_photo,
+        photoHidden: r.photo_hidden,
+        photoFlags: r.photo_flags,
         moderation: {
           distinctConfirmations: r.confirmations_distinct,
           distinctFlags: r.flags_distinct,
