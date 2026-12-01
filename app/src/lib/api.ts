@@ -212,6 +212,14 @@ export async function apiFlagIncident(id: string): Promise<{ success: boolean; h
   });
 }
 
+/** Denuncia la foto de un aviso (no el aviso): se oculta mientras la revisa un moderador. */
+export async function apiFlagPhoto(id: string): Promise<{ flagged: boolean; alreadyFlagged: boolean; hidden: boolean }> {
+  const res = await apiFetch<{ data: { flagged: boolean; alreadyFlagged: boolean; hidden: boolean } }>(`/api/incidents/${id}/photo/flag`, {
+    method: 'POST',
+  });
+  return res.data;
+}
+
 export async function apiAppealIncident(id: string): Promise<{ success: boolean; status: string }> {
   return apiFetch<{ success: boolean; status: string }>(`/api/incidents/${id}/appeal`, {
     method: 'POST',

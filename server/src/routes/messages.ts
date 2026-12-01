@@ -116,13 +116,14 @@ export async function messageRoutes(app: FastifyInstance) {
   app.get<{ Params: { id: string } }>('/api/incidents/:id/photo', async (req, reply) => {
     const { id } = req.params;
     const res = await pool.query<{ photo: Buffer | null; photo_mime: string | null }>(
-      `SELECT photo, photo_mime FROM incidents WHERE id = $1 AND ${liveSql()}`,
+      `SELECT photo, photo_mime FROM incidents WHERE id = $1 AND NOT photo_hidden AND ${liveSql()}`,
       [id],
     );
     if (res.rowCount === 0 || !res.rows[0].photo) {
       return reply.status(404).send({ error: 'PHOTO_NOT_FOUND', message: 'Este aviso no tiene foto.' });
     }
-    reply.header('Cache-Control', 'public, max-age=3600');
+    // Corto: una foto denunciada debe dejar de verse pronto también en cachés intermedias.
+    reply.header('Cache-Control', 'public, max-age=300');
     reply.type(res.rows[0].photo_mime ?? 'image/jpeg');
     return reply.send(res.rows[0].photo);
   });

@@ -19,6 +19,8 @@ export const config = {
   // coordenadas exactas. Cada categoría puede durar menos o más (ttlHours).
   incidentTtlHours: parseInt(process.env.INCIDENT_TTL_HOURS || '72', 10),
   maxFlagsBeforeHide: parseInt(process.env.MAX_FLAGS_BEFORE_HIDE || '3', 10),
+  /** Denuncias de la foto de un aviso que la ocultan hasta que la revise un moderador. */
+  photoFlagsBeforeHide: Math.max(1, parseInt(process.env.PHOTO_FLAGS_BEFORE_HIDE || '1', 10) || 1),
   // Moderadores (docs/TRUST.md §3 capa 5). En producción, define ADMIN_TOKEN.
   adminToken: process.env.ADMIN_TOKEN || DEV_ADMIN_TOKEN,
   logLevel: process.env.LOG_LEVEL || (process.env.NODE_ENV === 'production' ? 'warn' : 'info'),

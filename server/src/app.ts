@@ -12,6 +12,7 @@ import { lifetimeRoutes } from './routes/lifetime';
 import { messageRoutes } from './routes/messages';
 import { moderationRoutes } from './routes/moderation';
 import { notificationRoutes } from './routes/notifications';
+import { photoModerationRoutes } from './routes/photoModeration';
 import { statsRoutes } from './routes/stats';
 import { zoneRoutes } from './routes/zones';
 
@@ -77,6 +78,7 @@ export function buildApp(): FastifyInstance {
   app.register(messageRoutes);
   app.register(moderationRoutes);
   app.register(notificationRoutes);
+  app.register(photoModerationRoutes);
   app.register(statsRoutes);
   app.register(zoneRoutes);
 

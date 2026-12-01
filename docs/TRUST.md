@@ -134,6 +134,22 @@ está el vecino; añadir QA de presencia es fase 2).
   aviso → cola `GET /api/admin/moderation` → resolución con auditoría
   `POST /api/admin/incidents/:id/resolve` (keep-hidden / restore / delete) →
   `GET /api/admin/audit`. El moderador no ve el hash del autor.
+- **Fotos (implementado)**: la foto se denuncia aparte del aviso
+  (`POST /api/incidents/:id/photo/flag`, botón «Denunciar la foto» en la app).
+  Con `PHOTO_FLAGS_BEFORE_HIDE` denuncias (1 por defecto) deja de servirse en el
+  acto, sin ocultar el aviso, y se avisa por `ADMIN_WEBHOOK_URL`. Entra en la
+  misma cola (`hasPhoto`, `photoHidden`, `photoFlags`). El moderador la ve con
+  `GET /api/admin/incidents/:id/photo` y decide con
+  `POST /api/admin/incidents/:id/photo {"action":"remove"|"restore","reason":"…"}`:
+  `remove` borra los bytes y el aviso sigue; `restore` la vuelve a mostrar y
+  conserva las denuncias, para que quien ya la denunció no pueda ocultarla otra
+  vez. Todo queda en `moderation_log` (`photo-auto-hide`, `photo-remove`,
+  `photo-restore`). Retirar rápido lo denunciado es la condición para que quien
+  aloja contenido de terceros no responda de él (DSA art. 6, LSSI art. 16).
+- **Contenido gravemente ilegal** (abuso de menores, amenazas, violencia): no
+  basta con borrarlo. Ocúltalo (`keep-hidden`), anota el identificador del aviso
+  y la hora, y denúncialo a la Policía Nacional o a la Guardia Civil. Ojo: la
+  purga borra el aviso al caducar aunque esté oculto, así que denúncialo antes.
 - **Fase 2**: recurso del autor al checkout, borrado con motivo visible, SLA,
   e informes de transparencia periódicos (retiradas, cuentas sancionadas).
 - **Anclaje de verdad**: convenio con policía local/ayuntamiento para

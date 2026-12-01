@@ -210,7 +210,7 @@ export async function incidentRoutes(app: FastifyInstance) {
         i.hex_lng,
         i.expires_at,
         i.resolved_at,
-        (i.photo IS NOT NULL) AS has_photo,
+        (i.photo IS NOT NULL AND NOT i.photo_hidden) AS has_photo,
         pv.here AS presence_vote,
         (ic.device_hash IS NOT NULL) AS confirmed_by_me,
         (fl.device_hash IS NOT NULL) AS flagged_by_me
@@ -482,7 +482,7 @@ export async function incidentRoutes(app: FastifyInstance) {
         i.id, i.category, i.grid_x, i.grid_y, i.lat, i.lng, i.address,
         i.description, i.created_at, i.confirmations_count, i.status, i.device_hash,
         i.hex_lat, i.hex_lng, i.expires_at, i.resolved_at,
-        (i.photo IS NOT NULL) AS has_photo,
+        (i.photo IS NOT NULL AND NOT i.photo_hidden) AS has_photo,
         pv.here AS presence_vote,
         (ic.device_hash IS NOT NULL) AS confirmed_by_me,
         (fl.device_hash IS NOT NULL) AS flagged_by_me
